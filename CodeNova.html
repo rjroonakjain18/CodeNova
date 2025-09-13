@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CodeNova Coding Platform</title>
+<style>
+body {margin:0;font-family:Arial,sans-serif;background:#f4f7fa;}
+header {background:#2c3e50;color:white;padding:15px;font-size:24px;text-align:center;}
+/* Login/Register Split Layout */
+.auth-container {display:flex;height:calc(100vh-60px);}
+.auth-left, .auth-right {flex:1; display:flex; align-items:center; justify-content:center;}
+.auth-left {background:white; flex-direction:column; display:flex;}
+.auth-left div {width:300px;}
+.auth-container input[type="text"], input[type="password"] {width:100%;padding:8px;margin:8px 0;border-radius:6px;border:1px solid #ccc;}
+.auth-left button {width:100%;padding:10px;margin-top:8px;border:none;border-radius:6px;background:#2980b9;color:white;cursor:pointer;}
+.auth-left button:hover {background:#1f618d;}
+.auth-left a {color:#2980b9; cursor:pointer; text-decoration:none;}
+
+
+
+/* Main Platform Layout */
+.main {display:flex;height:calc(100vh-60px);}
+.sidebar {width:240px;background:#34495e;color:white;padding:20px;display:flex;flex-direction:column;gap:15px;}
+.sidebar h3 {border-bottom:1px solid #555;padding-bottom:5px;}
+.sidebar button {background:#16a085;border:none;padding:10px;border-radius:6px;cursor:pointer;color:white;text-align:left;}
+.sidebar button:hover {background:#1abc9c;}
+.content {flex:1;display:flex;flex-direction:column;padding:20px;overflow-y:auto;}
+.editor-box, .output-box, .tutorial-box, .exercise {background:white;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+textarea {width:100%;height:200px;font-family:monospace;font-size:14px;border-radius:6px;border:1px solid #ccc;padding:10px;}
+button, select {margin-top:8px;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;background:#2980b9;color:white;}
+button:hover, select:hover {background:#1f618d;}
+pre {background:#222;color:#0f0;padding:10px;border-radius:6px;min-height:120px;overflow-y:auto;}
+.ai-box {background:#eaf7ff;padding:10px;border:1px solid #3498db;border-radius:6px;margin-top:10px;}
+.streak-box, .points-box {background:#dff9fb;color:#130f40;padding:10px;border:1px solid #22a6b3;border-radius:6px;text-align:center;font-weight:bold;}
+.editor-tabs button {width:100%;margin-bottom:5px;}
+</style>
+</head>
+<body>
+
+<header>🚀 CodeNova Coding Platform</header>
+
+<!-- Login/Register -->
+<div id="auth" class="auth-container">
+  <div class="auth-left">
+    <div id="loginForm">
+      <h3>Login</h3>
+      <input type="text" id="loginUser" placeholder="Username"><br>
+      <input type="password" id="loginPass" placeholder="Password"><br>
+      <button onclick="login()">Login</button>
+      <p>Don't have account? <a onclick="showRegister()">Register</a></p>
+    </div>
+    <div id="registerForm" style="display:none;">
+      <h3>Register</h3>
+      <input type="text" id="regUser" placeholder="Username"><br>
+      <input type="password" id="regPass" placeholder="Password"><br>
+      <button onclick="register()">Create Account</button>
+      <p>Already have account? <a onclick="showLogin()">Login</a></p>
+    </div>
+  </div>
+  <div class="auth-right"></div>
+</div>
+
+<!-- Main Platform -->
+<div id="platform" style="display:none;" class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <h3>📂 Menu</h3>
+    <button onclick="getExercise()">🎯 New Exercise</button>
+    <button onclick="askAI()">🤖 Ask AI Hint</button>
+    <button onclick="debugSteps()">🛠 Step Debugging</button>
+    <button onclick="futureScope()">🌍 Future Scope</button>
+    <div class="streak-box" id="streakBox">🔥 Streak: 0 Day(s)</div>
+    <div class="points-box" id="pointsBox">⭐ Points: 0 | 🎯 Level: 1</div>
+    <div class="points-box" id="badgeBox">No badges yet. Keep coding!</div>
+    <button onclick="logout()">🚪 Logout</button>
+  </div>
+
+  <!-- Main Content -->
+  <div class="content">
+
+    <!-- Language Tabs -->
+    <div class="editor-tabs">
+      <button onclick="selectLang('javascript')">JavaScript</button>
+      <button onclick="selectLang('python')">Python</button>
+      <button onclick="selectLang('java')">Java</button>
+      <button onclick="selectLang('html')">HTML/CSS</button>
+    </div>
+
+    <!-- Editors -->
+    <div id="editor-js" class="editor-box">
+      <h3>JavaScript Editor</h3>
+      <textarea id="code-js">// JS code here
+console.log("Hello AI-thon!");</textarea><br>
+      <button onclick="runCode('javascript')">▶ Run JS</button>
+    </div>
+
+    <div id="editor-python" class="editor-box" style="display:none;">
+      <h3>Python Editor</h3>
+      <textarea id="code-python"># Python code here
+print("Hello AI-thon!")</textarea><br>
+      <button onclick="runCode('python')">▶ Run Python</button>
+    </div>
+
+    <div id="editor-java" class="editor-box" style="display:none;">
+      <h3>Java Editor</h3>
+      <textarea id="code-java">// Java code here
+public class Main { public static void main(String[] args){ System.out.println("Hello AI-thon!"); } }</textarea><br>
+      <button onclick="runCode('java')">▶ Run Java</button>
+    </div>
+
+    <div id="editor-html" class="editor-box" style="display:none;">
+      <h3>HTML/CSS Editor</h3>
+      <textarea id="code-html"><!-- HTML/CSS code here -->
+&lt;h1&gt;Hello AI-thon!&lt;/h1&gt;</textarea><br>
+      <button onclick="runCode('html')">▶ Run HTML</button>
+    </div>
+
+    <!-- Exercise Panel -->
+    <div class="exercise">
+      <h4>🎓 Exercise</h4>
+      <p id="exerciseBox">Write a function to reverse a string.</p>
+    </div>
+
+    <!-- Output -->
+    <div class="output-box">
+      <h3>📢 Output</h3>
+      <pre id="outputBox">Your output will appear here...</pre>
+    </div>
+
+    <!-- Tutorial + AI Hint -->
+    <div class="tutorial-box">
+      <h3>📘 Tutorials & AI Support</h3>
+      <ol id="tutorialBox">
+        <li>Read the exercise carefully.</li>
+        <li>Plan your logic before coding.</li>
+        <li>Start with small test cases.</li>
+        <li>Use <code>console.log()</code> to debug.</li>
+        <li>Fix errors one by one.</li>
+      </ol>
+      <div class="ai-box">
+        <h4>🤖 AI Suggestion Box</h4>
+        <p id="aiPrompt">Click "Ask AI Hint" for guidance.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ------------------ Account System ------------------
+function showRegister(){ document.getElementById('loginForm').style.display='none'; document.getElementById('registerForm').style.display='block'; }
+function showLogin(){ document.getElementById('loginForm').style.display='block'; document.getElementById('registerForm').style.display='none'; }
+
+function register(){
+  let user=document.getElementById('regUser').value;
+  let pass=document.getElementById('regPass').value;
+  if(!user || !pass){ alert("Fill all fields"); return; }
+  let users=JSON.parse(localStorage.getItem("users")||"{}");
+  if(users[user]){ alert("Username already exists"); return; }
+  users[user] = {password:pass, points:0, level:1, streak:0};
+  localStorage.setItem("users", JSON.stringify(users));
+  alert("Account created! Login now."); showLogin();
+}
+
+function login(){
+  let user=document.getElementById('loginUser').value;
+  let pass=document.getElementById('loginPass').value;
+  let users=JSON.parse(localStorage.getItem("users")||"{}");
+  if(!users[user] || users[user].password!==pass){ alert("Invalid credentials"); return; }
+  localStorage.setItem("currentUser", user);
+  loadUserData(); document.getElementById('auth').style.display='none'; document.getElementById('platform').style.display='flex';
+}
+
+// Logout
+function logout(){ localStorage.removeItem("currentUser"); location.reload(); }
+
+// Load user data
+function loadUserData(){
+  let user=localStorage.getItem("currentUser");
+  if(!user) return;
+  let users=JSON.parse(localStorage.getItem("users"));
+  points=users[user].points;
+  level=users[user].level;
+  streak=users[user].streak;
+  updatePointsUI(); checkBadges(); updateStreak();
+}
+
+// ------------------ Points, Level & Badges ------------------
+let points=0, level=1, streak=0;
+function addPoints(score=10){
+  points+=score;
+  if(points>=level*100){ points-=level*100; level++; alert("🎉 Level Up! Level "+level);}
+  let user=localStorage.getItem("currentUser");
+  if(user){
+    let users=JSON.parse(localStorage.getItem("users"));
+    users[user].points=points;
+    users[user].level=level;
+    localStorage.setItem("users", JSON.stringify(users));
+  }
+  updatePointsUI(); checkBadges();
+}
+function updatePointsUI(){ document.getElementById("pointsBox").innerText = `⭐ Points: ${points} | 🎯 Level: ${level}`; }
+function checkBadges(){
+  let badges=[];
+  if(points>=50) badges.push("🏅 Bronze Coder");
+  if(points>=100) badges.push("🥈 Silver Coder");
+  if(points>=200) badges.push("🥇 Gold Coder");
+  if(points>=500) badges.push("🏆 Master Coder");
+  if(points>=1000) badges.push("👑 Legendary Coder");
+  document.getElementById("badgeBox").innerHTML = badges.length ? "<b>Unlocked Badges:</b> "+badges.join(" | ") : "No badges yet. Keep coding!";
+}
+
+// ------------------ Streak ------------------
+function updateStreak(){
+  let user=localStorage.getItem("currentUser");
+  let lastDate=localStorage.getItem("lastDate_"+user);
+  let today=new Date().toDateString();
+  if(lastDate!==today){
+    if(lastDate===new Date(Date.now()-86400000).toDateString()) streak+=1;
+    else streak=1;
+    localStorage.setItem("lastDate_"+user,today);
+  }
+  let users=JSON.parse(localStorage.getItem("users"));
+  if(user){ users[user].streak=streak; localStorage.setItem("users", JSON.stringify(users)); }
+  document.getElementById("streakBox").innerText=`🔥 Streak: ${streak} Day(s)`;
+}
+
+// ------------------ Multi-language Editor ------------------
+function selectLang(lang){
+  document.getElementById('editor-js').style.display=(lang==='javascript')?'block':'none';
+  document.getElementById('editor-python').style.display=(lang==='python')?'block':'none';
+  document.getElementById('editor-java').style.display=(lang==='java')?'block':'none';
+  document.getElementById('editor-html').style.display=(lang==='html')?'block':'none';
+}
+
+// ------------------ Run Code ------------------
+function runCode(lang){
+  let outputBox=document.getElementById('outputBox');
+  if(lang==='javascript'){
+    let code=document.getElementById('code-js').value;
+    try{
+      let captured=""; const originalLog=console.log;
+      console.log=(...args)=>{captured+=args.join(" ")+"\n";}
+      eval(code);
+      console.log=originalLog;
+      outputBox.textContent=captured||"✅ No output";
+      addPoints(20); updateStreak(); getExercise();
+    }catch(err){ outputBox.textContent="❌ Error: "+err.message; }
+  } else {
+    let codeText = "";
+    if(lang==='python') codeText=document.getElementById('code-python').value;
+    if(lang==='java') codeText=document.getElementById('code-java').value;
+    if(lang==='html') codeText=document.getElementById('code-html').value;
+    outputBox.textContent = `⚠️ ${lang.toUpperCase()} execution not supported.\nSimulated Output:\n${codeText.split("\n").slice(0,3).join("\n")}\n...\n✅ Points awarded!`;
+    addPoints(10); updateStreak(); getExercise();
+  }
+}
+
+// ------------------ Exercise Generator ------------------
+function getExercise(){
+  const exercises=[
+    "Check if a word is palindrome.","Reverse a string.","Find max in array.","Multiplication table of 5.","Calculate factorial.",
+    "Check prime number.","Generate Fibonacci sequence.","Count vowels in string.","Sort array ascending.","Largest of 3 numbers.",
+    "Sum of digits of number.","Check leap year.","Print even numbers 1-100.","Find GCD of 2 numbers.","Remove duplicates from array.",
+    "Second largest number in array.","Check if two strings are anagrams.","Celsius to Fahrenheit.","Factorial using recursion.","Calculate power of number.",
+    "Print first n prime numbers.","Reverse words in a sentence.","Check Armstrong number.","Sum of 2D matrix elements.","Flatten nested array."
+  ];
+  document.getElementById("exerciseBox").innerText=exercises[Math.floor(Math.random()*exercises.length)];
+}
+
+// ------------------ AI Hint ------------------
+function askAI(){
+  const hints=[
+    "💡 Break problem into steps.","💡 Use array methods like split(), reverse(), join().",
+    "💡 Use loops to iterate.","💡 Test with simple inputs first.","💡 Watch out for empty inputs!"
+  ];
+  document.getElementById("aiPrompt").innerText=hints[Math.floor(Math.random()*hints.length)];
+}
+
+// ------------------ Debug Steps ------------------
+function debugSteps(){
+  const steps=[
+    "Step 1: Check syntax errors.","Step 2: Use console.log to trace variables.","Step 3: Run small parts separately.",
+    "Step 4: Compare expected vs actual output.","Step 5: Fix issues one by one."
+  ];
+  document.getElementById("tutorialBox").innerHTML=steps.map(s=>`<li>${s}</li>`).join("");
+}
+
+// ------------------ Future Scope ------------------
+function futureScope(){
+  alert("Future Scope:\n1. Add backend for Python, Java, C++.\n2. AI-powered debugging.\n3. Interactive challenges & leaderboard.\n4. Track student analytics.\n5. Voice-based AI tutor.");
+}
+
+// ------------------ Initialize ------------------
+if(localStorage.getItem("currentUser")){ loadUserData(); document.getElementById('auth').style.display='none'; document.getElementById('platform').style.display='flex'; }
+getExercise();
+
+</script>
+</body>
+</html>
